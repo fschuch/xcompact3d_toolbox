@@ -483,6 +483,16 @@ class TestStaticPlanes:
         with pytest.raises(LayoutMismatchError):
             convention.write(plane, tmp_path)
 
+    def test_a_line_fits_no_plane_and_writes_nothing(self, prm, tmp_path):
+        """A line fits no plane, so the field error is raised and nothing is written."""
+        line = _field(prm, "bxx1").isel(x=0, y=0, drop=True)
+
+        convention = Xcompact3dConvention.from_parameters(prm)
+
+        with pytest.raises(LayoutMismatchError, match="No convention accepts the array 'bxx1'"):
+            convention.write(line, tmp_path)
+        assert not list(tmp_path.rglob("*.bin"))
+
 
 class TestReviewFixes:
     def test_registered_static_plane_folders_are_listed_and_opened(self, case):
