@@ -340,12 +340,16 @@ class Xcompact3dConvention(FolderConventions):
         try:
             return _primed(super().writer(named))
         except LayoutMismatchError as error:
-            if not self._planes or self._time_dim in named.dims:
+            if self._time_dim in named.dims:
                 raise
-            try:
-                return _primed(PatternConventions(self._planes).writer(named))
-            except LayoutMismatchError:
-                raise error from None
+            # Planes are written, never opened, and share one pattern: each is tried on its
+            # own, since a composite would refuse names an earlier plane could read back.
+            for plane in self._planes:
+                try:
+                    return _primed(plane.writer(named))
+                except LayoutMismatchError:
+                    continue
+            raise error from None
 
     def write(
         self,
